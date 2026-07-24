@@ -1,0 +1,13 @@
+{
+  "name": "svg-sprite-merge",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "author": "Evan Sutton",
+  "description": "Merge SVG icon files into a symbol sprite and print an index.",
+  "scripts": {
+    "test": "node --test --experimental-strip-types tests/*.test.ts",
+    "check": "node --check --experimental-strip-types src/cli.ts",
+    "sprite": "node --experimental-strip-types src/cli.ts"
+  }
+}
