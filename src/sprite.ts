@@ -47,3 +47,44 @@ export function parseSvg(source: string, fallbackId: string): SvgIcon {
   const id = normalizeId(readAttribute(open[1], 'id') ?? fallbackId);
   return { id, viewBox, body };
 }
+
+export interface SpriteOptions {
+  prefix?: string;
+}
+
+export interface SpriteResult {
+  svg: string;
+  ids: string[];
+}
+
+function uniqueId(base: string, used: Set<string>): string {
+  if (!used.has(base)) return base;
+  let counter = 2;
+  while (used.has(`${base}-${counter}`)) counter += 1;
+  return `${base}-${counter}`;
+}
+
+export function mergeIcons(icons: SvgIcon[], options: SpriteOptions = {}): SpriteResult {
+  const used = new Set<string>();
+  const symbols: string[] = [];
+  const ids: string[] = [];
+  const prefix = options.prefix ? `${normalizeId(options.prefix)}-` : '';
+  for (const icon of icons) {
+    const candidate = `${prefix}${normalizeId(icon.id)}`;
+    const id = uniqueId(candidate, used);
+    used.add(id);
+    ids.push(id);
+    symbols.push(
+      `  <symbol id="${escapeAttribute(id)}" viewBox="${escapeAttribute(icon.viewBox)}">${icon.body}</symbol>`,
+    );
+  }
+  const newline = String.fromCharCode(10);
+  const svg = ['<svg xmlns="http://www.w3.org/2000/svg" style="display:none">', ...symbols, '</svg>', ''].join(newline);
+  return { svg, ids };
+}
+
+export function renderIndex(ids: string[]): string {
+  if (ids.length === 0) return '';
+  const newline = String.fromCharCode(10);
+  return ids.map((id, index) => `${index + 1}. ${id}`).join(newline) + newline;
+}
